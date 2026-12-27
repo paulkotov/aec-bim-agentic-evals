@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+
+# Secrets (CDE tokens, API keys)
+.env
+.env.*
+
+# CDE snapshots: confidential project data, never committed
+environments/snapshots/*
+!environments/snapshots/.gitkeep
+
+# Eval outputs: large traces, stored outside Git
+results/*
+!results/.gitkeep
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

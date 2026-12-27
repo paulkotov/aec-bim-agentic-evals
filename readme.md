@@ -54,7 +54,7 @@ This repository is designed as a **template** for future AEC projects. Each proj
 
 The pipeline consists of six layers:
 
-1. **Machine-Readable Specifications (`specs/`):** Translate building codes (e.g., EN 1992-1-1, ACI 318, SP 63.13330) and project requirements into strict, version-controlled schemas. Reusable code rules live in `specs/rules/`; project tasks live in `specs/tasks/` and reference rules by ID. Each constraint records its source (code clause or project requirement).
+1. **Machine-Readable Specifications (`specs/`):** Translate building codes (e.g., EN 1992-1-1, ACI 318, SP 63.13330) and project requirements into strict, version-controlled schemas. Reusable code rules live in `specs/rules/`, the building project's own requirements in `specs/project/`, and eval tasks in `specs/tasks/`, which reference both by ID. Each constraint records its source (code clause or project requirement).
 2. **BIM Environments (`environments/`):** Synthetic baseline IFC models (`environments/baselines/`) and CDE snapshots (`environments/snapshots/`). Every run starts from a fresh copy of an immutable baseline or snapshot.
 3. **CDE Connectors (`src/aec_evals/connectors/`, planned):** Pull read-only snapshots of project data from a Common Data Environment. See [CDE Integration](#cde-integration-planned).
 4. **MCP Server (`src/aec_evals/mcp_server/`):** Wraps a BIM engine into standardized MCP tools so agents can query, inspect, and modify 3D structural models. **IfcOpenShell** is the reference backend (headless, open source, reproducible). Revit API and Tekla Open API adapters are planned as optional backends; they require licensed, Windows-hosted applications and are not part of the reproducible core.
@@ -74,7 +74,7 @@ This benchmark targets critical workflows in **cast-in-place concrete** and **BI
 * **Reinforcement Detailing (Rebar):** Verifying nominal concrete cover (c_nom), lap lengths (l₀), design anchorage lengths (l_bd), bar spacing, and reinforcement ratios (ρ).
 * **Geometric & Clash Validation:** Detecting spatial collisions between rebar (`IfcReinforcingBar`), embedded parts, MEP openings, and formwork (e.g., using IfcOpenShell's `ifcclash`).
 * **Constructability & Sequencing:** Evaluating concrete pour zoning, construction joint placement, and curing schedule logic. Graded with rule-based checks on the IFC process model (`IfcTask`, `IfcRelSequence`) and element assignments. *Scope is limited to rules that can be checked deterministically.*
-* **BIM Data Integrity:** Ensuring modified elements (`IfcSlab`, `IfcBeam`, `IfcColumn`, `IfcWall`, and other `IfcBuiltElement` subtypes in IFC4.3) keep correct material assignments (e.g., `C30/37`), property sets, base quantities (e.g., `Qto_SlabBaseQuantities`), and classification references, so that downstream 4D (schedule) and 5D (cost) workflows stay valid.
+* **BIM Data Integrity:** Ensuring modified elements (`IfcSlab`, `IfcBeam`, `IfcColumn`, `IfcWall`, and other `IfcBuiltElement` subtypes in IFC4.3) keep correct material assignments (e.g., `C30/37`), property sets, base quantities (e.g., `Qto_SlabBaseQuantities`), and classification references, so that downstream 4D (schedule) and 5D (cost) workflows stay valid. Project information requirements are checked against IDS files.
 
 ## Repository Structure
 
@@ -88,6 +88,11 @@ This benchmark targets critical workflows in **cast-in-place concrete** and **BI
 │   │   ├── en1992-1-1_2004/
 │   │   ├── aci318/
 │   │   └── sp63.13330/
+│   ├── project/                # Requirements of the building project (edit per project)
+│   │   ├── design-basis.yaml               # Structural design basis
+│   │   ├── information-requirements.ids    # Required IFC data from the EIR (buildingSMART IDS)
+│   │   ├── naming.yaml                     # File naming, status and revision codes from the BEP
+│   │   └── deliverables.yaml               # Models, drawings, sheets, schedules per stage
 │   └── tasks/                  # Project tasks, one folder per task
 │       └── slab-rebar-cover-001/
 │           ├── task.yaml       # Instruction, environment, constraints → rule IDs
@@ -107,7 +112,22 @@ This benchmark targets critical workflows in **cast-in-place concrete** and **BI
 └── results/                    # Metrics, pass@k scores, execution traces (gitignored)
 ```
 
-**In a project made from this template**, you normally edit only `config/`, `specs/tasks/` and `environments/`, and add new rules to `specs/rules/`. The code under `src/aec_evals/` stays generic.
+**In a project made from this template**, you normally edit only `config/`, `specs/project/`, `specs/tasks/` and `environments/`, and add new rules to `specs/rules/`. The code under `src/aec_evals/` stays generic.
+
+### Three kinds of specification
+
+| Folder | Contains | Changes |
+|---|---|---|
+| `specs/rules/` | Building code rules (EN 1992-1-1, ACI 318, SP 63.13330) | Rarely; shared across projects |
+| `specs/project/` | Requirements of the building project: design basis, EIR information requirements, BEP naming, delivery plan | Once per project |
+| `specs/tasks/` | Eval tasks that reference rules and project requirements by ID | Per task |
+
+Rules for project requirements:
+
+* **Traceable:** every requirement has an ID (e.g. `PRJ-DB-103`) and a source: the document ID in the CDE and the clause.
+* **Stricter wins:** project requirements may tighten code rules, never loosen them. Verifiers apply the stricter value and report a project value weaker than the code as a conflict.
+* **No confidential originals in Git:** the EIR, BEP and specification documents stay in the CDE. Only the machine-readable extract is committed.
+* **Open formats first:** IFC data requirements use buildingSMART [IDS](https://github.com/buildingSMART/IDS), checked with IfcOpenShell's `ifctester`.
 
 ## CDE Integration (planned)
 
@@ -123,7 +143,7 @@ In project use, the harness will connect to the project's **Common Data Environm
 **How it fits the pipeline:**
 
 1. A connector in `src/aec_evals/connectors/` pulls a snapshot of the selected CDE containers into `environments/snapshots/` (read-only and versioned, so every run is reproducible). Snapshots are never committed to Git.
-2. `config/project.yaml` and `specs/tasks/` define the project's requirements (codes, EIR/BEP rules, naming standards).
+2. `specs/project/` holds the project's requirements (design basis, EIR information requirements as IDS, BEP naming rules, delivery plan); `config/project.yaml` holds the connection settings.
 3. Agents work on the snapshot through the MCP server. Agents never write back to the CDE directly.
 4. Verifiers grade the result. Findings can later be published back as issues (e.g., BCF topics) for human review.
 
@@ -180,6 +200,7 @@ constraints:
     source: "code"
   max_bar_spacing_mm:
     rule: "en1992-1-1_2004/slab-bar-spacing"
+    requirement: "PRJ-DB-103"       # specs/project/design-basis.yaml
     value: 200                      # stricter than code limit 3h ≤ 400 mm (EN 1992-1-1 9.3.1.1)
     source: "project"
   allow_clashes: false
@@ -244,6 +265,7 @@ python -m aec_evals.runners.run_eval \
 ## Roadmap
 
 - [ ] Spec schema (JSON Schema) and first rebar-cover task set
+- [ ] Project requirements loader: design basis, IDS checks via `ifctester`, stricter-wins conflict reporting
 - [ ] IfcOpenShell-based MCP server (inspect, query, create/modify reinforcement)
 - [ ] Verifiers: cover, spacing, clashes, schema validity, element preservation
 - [ ] Eval runner with trajectory logging and pass@k / pass^k reporting

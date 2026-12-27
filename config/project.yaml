@@ -1,0 +1,20 @@
+# Per-project settings. Edit this file in each project made from the template.
+# Never put secrets here: credentials are read from environment variables.
+
+project:
+  name: "example-project"
+  ifc_schema: "IFC4"
+
+codes:
+  - code: "EN 1992-1-1:2004"
+    national_annex: "recommended values"
+
+naming:
+  standard: "ISO 19650-2"        # file naming and status/revision code checks
+
+cde:
+  enabled: false
+  type: "opencde"                # opencde | acc | trimble-connect | projectwise
+  base_url: ""                   # e.g. https://cde.example.com
+  token_env_var: "CDE_TOKEN"     # name of the environment variable holding the token
+  snapshot_dir: "environments/snapshots"
