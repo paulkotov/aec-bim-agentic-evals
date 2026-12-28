@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Information requirements for IFC models, from the project's EIR.
+  Format: buildingSMART IDS 1.0. Checked with ifctester (part of IfcOpenShell).
+  EXAMPLE CONTENT: replace with the requirements of your project's EIR.
+-->
+<ids xmlns="http://standards.buildingsmart.org/IDS"
+     xmlns:xs="http://www.w3.org/2001/XMLSchema"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+  <info>
+    <title>Project information requirements: cast-in-place concrete structure</title>
+    <version>0.1</version>
+    <description>Machine-readable extract of the EIR. Source: EIR &lt;cde-document-id&gt;, revision &lt;revision&gt;.</description>
+    <purpose>Structural model information delivery</purpose>
+  </info>
+  <specifications>
+
+    <specification name="Concrete elements have strength and exposure class"
+                   identifier="PRJ-IR-001"
+                   ifcVersion="IFC4"
+                   description="Every concrete slab, wall, column, beam and footing carries its concrete strength class and exposure class."
+                   instructions="Fill Pset_ConcreteElementGeneral.StrengthClass and ExposureClass with values from the design basis.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity>
+          <name>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="IFCSLAB"/>
+              <xs:enumeration value="IFCWALL"/>
+              <xs:enumeration value="IFCCOLUMN"/>
+              <xs:enumeration value="IFCBEAM"/>
+              <xs:enumeration value="IFCFOOTING"/>
+            </xs:restriction>
+          </name>
+        </entity>
+      </applicability>
+      <requirements>
+        <property dataType="IFCLABEL" cardinality="required">
+          <propertySet><simpleValue>Pset_ConcreteElementGeneral</simpleValue></propertySet>
+          <baseName><simpleValue>StrengthClass</simpleValue></baseName>
+          <value>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="C25/30"/>
+              <xs:enumeration value="C30/37"/>
+              <xs:enumeration value="C35/45"/>
+            </xs:restriction>
+          </value>
+        </property>
+        <property dataType="IFCLABEL" cardinality="required">
+          <propertySet><simpleValue>Pset_ConcreteElementGeneral</simpleValue></propertySet>
+          <baseName><simpleValue>ExposureClass</simpleValue></baseName>
+        </property>
+        <material cardinality="required"/>
+      </requirements>
+    </specification>
+
+    <specification name="Concrete elements have nominal cover"
+                   identifier="PRJ-IR-002"
+                   ifcVersion="IFC4"
+                   description="Slabs, walls, columns, beams and footings state the nominal concrete cover used in design."
+                   instructions="Fill Pset_ConcreteElementGeneral.ConcreteCover.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity>
+          <name>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="IFCSLAB"/>
+              <xs:enumeration value="IFCWALL"/>
+              <xs:enumeration value="IFCCOLUMN"/>
+              <xs:enumeration value="IFCBEAM"/>
+              <xs:enumeration value="IFCFOOTING"/>
+            </xs:restriction>
+          </name>
+        </entity>
+      </applicability>
+      <requirements>
+        <property dataType="IFCPOSITIVELENGTHMEASURE" cardinality="required">
+          <propertySet><simpleValue>Pset_ConcreteElementGeneral</simpleValue></propertySet>
+          <baseName><simpleValue>ConcreteCover</simpleValue></baseName>
+        </property>
+      </requirements>
+    </specification>
+
+    <specification name="Reinforcing bars have a material"
+                   identifier="PRJ-IR-003"
+                   ifcVersion="IFC4"
+                   description="Every reinforcing bar is assigned the steel grade from the design basis.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCREINFORCINGBAR</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <material cardinality="required">
+          <value><simpleValue>B500B</simpleValue></value>
+        </material>
+      </requirements>
+    </specification>
+
+    <specification name="Structural elements are classified"
+                   identifier="PRJ-IR-004"
+                   ifcVersion="IFC4"
+                   description="Structural elements carry a classification reference from the project classification system."
+                   instructions="Replace the classification system name with the one in your EIR.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity>
+          <name>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="IFCSLAB"/>
+              <xs:enumeration value="IFCWALL"/>
+              <xs:enumeration value="IFCCOLUMN"/>
+              <xs:enumeration value="IFCBEAM"/>
+              <xs:enumeration value="IFCFOOTING"/>
+            </xs:restriction>
+          </name>
+        </entity>
+      </applicability>
+      <requirements>
+        <classification cardinality="required">
+          <system><simpleValue>Uniclass 2015</simpleValue></system>
+        </classification>
+      </requirements>
+    </specification>
+
+  </specifications>
+</ids>

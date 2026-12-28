@@ -1,0 +1,39 @@
+# File naming and metadata rules for CDE containers, from the project's BEP.
+# EXAMPLE VALUES based on the ISO 19650-2 UK National Annex (2021).
+# Replace the fields and allowed codes with those in your BEP or national standard.
+
+project_requirements_version: "0.1"
+
+source:
+  title: "BIM Execution Plan"
+  cde_document_id: "<cde-document-id>"
+  revision: "<revision>"
+
+file_name:
+  id: "PRJ-NM-001"
+  separator: "-"
+  # Project-Originator-Volume-Level-Type-Role-Number, e.g. PRJ1-ABC-ZZ-02-M3-S-0001
+  fields:
+    - { name: "project",    pattern: "^[A-Z0-9]{2,6}$", allowed: ["PRJ1"] }
+    - { name: "originator", pattern: "^[A-Z0-9]{3,6}$", allowed: ["ABC"] }
+    - { name: "volume",     pattern: "^[A-Z0-9]{1,2}$", allowed: ["ZZ", "XX", "B1"] }   # ZZ = multiple, XX = none
+    - { name: "level",      pattern: "^[A-Z0-9]{2}$",   allowed: ["ZZ", "XX", "B1", "00", "01", "02", "RF"] }
+    - { name: "type",       pattern: "^[A-Z0-9]{2}$",   allowed: ["M3", "DR", "SH", "CA", "SP", "RP"] }  # 3D model, drawing, schedule, calculations, specification, report
+    - { name: "role",       pattern: "^[A-Z]{1,2}$",    allowed: ["S", "A", "M", "W"] } # structural, architect, mechanical, contractor
+    - { name: "number",     pattern: "^[0-9]{4,6}$" }
+
+status_codes:
+  id: "PRJ-NM-002"
+  work_in_progress: ["S0"]
+  shared: ["S1", "S2", "S3", "S4"]
+  published: ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "CR"]
+
+revision_codes:
+  id: "PRJ-NM-003"
+  work_in_progress: "^P[0-9]{2}\\.[0-9]{2}$"   # e.g. P01.01
+  shared: "^P[0-9]{2}$"                         # e.g. P01
+  published: "^C[0-9]{2}$"                      # e.g. C01
+
+required_metadata:
+  id: "PRJ-NM-004"
+  fields: ["title", "status", "revision", "originator", "date", "suitability_description"]

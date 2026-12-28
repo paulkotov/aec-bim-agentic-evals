@@ -1,0 +1,96 @@
+# Structural design basis for the project.
+# EXAMPLE VALUES: replace them with the values from your project's design basis.
+#
+# Rules:
+#  - Every requirement has an ID and a source (document ID in the CDE + clause).
+#  - Project requirements may tighten code rules (specs/rules/), never loosen them.
+#    Verifiers apply the stricter value and report a project value that is weaker
+#    than the code as a conflict.
+
+project_requirements_version: "0.1"
+
+sources:
+  - id: "DB"
+    title: "Structural Design Basis"
+    cde_document_id: "<cde-document-id>"     # keep the original document in the CDE, not in Git
+    revision: "<revision>"
+
+codes:
+  - rule_set: "en1992-1-1_2004"             # folder in specs/rules/
+    national_annex: "recommended values"
+
+general:
+  - id: "PRJ-DB-001"
+    parameter: "design_working_life_years"
+    value: 50                                # EN 1990, category 4
+    source: "DB §<clause>"
+  - id: "PRJ-DB-002"
+    parameter: "structural_class"
+    value: "S4"                              # EN 1992-1-1 Table 4.3N, for 50 years
+    source: "DB §<clause>"
+
+# Requirements per element group. `applies_to` uses IFC entities and, where needed,
+# a predefined type or a classification code.
+elements:
+  - group: "suspended-slabs"
+    applies_to: { entity: "IfcSlab", predefined_type: "FLOOR" }
+    requirements:
+      - id: "PRJ-DB-101"
+        parameter: "exposure_class"
+        value: "XC4"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-102"
+        parameter: "concrete_strength_class"
+        value: "C30/37"                      # ≥ indicative minimum for XC4 (EN 1992-1-1 Annex E)
+        source: "DB §<clause>"
+      - id: "PRJ-DB-103"
+        parameter: "max_bar_spacing_mm"
+        value: 200                           # stricter than code: 3h ≤ 400 mm (9.3.1.1)
+        tightens: "en1992-1-1_2004/slab-bar-spacing"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-104"
+        parameter: "fire_resistance"
+        value: "REI 90"
+        source: "DB §<clause>"
+
+  - group: "columns"
+    applies_to: { entity: "IfcColumn" }
+    requirements:
+      - id: "PRJ-DB-201"
+        parameter: "exposure_class"
+        value: "XC1"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-202"
+        parameter: "concrete_strength_class"
+        value: "C30/37"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-203"
+        parameter: "fire_resistance"
+        value: "R 90"
+        source: "DB §<clause>"
+
+  - group: "foundations"
+    applies_to: { entity: "IfcFooting" }
+    requirements:
+      - id: "PRJ-DB-301"
+        parameter: "exposure_class"
+        value: "XC2"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-302"
+        parameter: "concrete_strength_class"
+        value: "C25/30"
+        source: "DB §<clause>"
+      - id: "PRJ-DB-303"
+        parameter: "min_nominal_cover_against_soil_mm"
+        value: 75                            # EN 1992-1-1 4.4.1.3(4), cast directly against soil (k2)
+        source: "DB §<clause>"
+
+reinforcement:
+  - id: "PRJ-DB-401"
+    parameter: "steel_grade"
+    value: "B500B"
+    source: "DB §<clause>"
+  - id: "PRJ-DB-402"
+    parameter: "allowed_bar_diameters_mm"
+    value: [8, 10, 12, 16, 20, 25, 32]
+    source: "DB §<clause>"

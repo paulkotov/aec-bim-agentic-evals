@@ -1,0 +1,15 @@
+rule_id: "en1992-1-1_2004/slab-bar-spacing"
+code: "EN 1992-1-1:2004"
+clause: "9.3.1.1(3)"
+title: "Maximum bar spacing in solid slabs"
+national_annex: "recommended values"   # check the project's National Annex before use
+
+# h = total slab depth in mm
+s_max_mm:
+  principal: "min(3 * h, 400)"
+  secondary: "min(3.5 * h, 450)"
+  concentrated_load_or_max_moment:
+    principal: "min(2 * h, 250)"
+    secondary: "min(3 * h, 400)"
+
+check: "measured centre-to-centre spacing of every bar layer <= min(code s_max, project limit)"

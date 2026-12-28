@@ -1,0 +1,62 @@
+# Information deliverables per project stage, from the project's EIR / BEP (TIDP, MIDP).
+# EXAMPLE VALUES: replace with your project's stages and delivery plan.
+# The CDE checks use this file to find missing, late or non-compliant deliverables.
+
+project_requirements_version: "0.1"
+
+source:
+  title: "Master Information Delivery Plan"
+  cde_document_id: "<cde-document-id>"
+  revision: "<revision>"
+
+stages:
+  - stage: "detailed-design"
+    deliverables:
+      - id: "PRJ-DL-001"
+        title: "Structural model"
+        type: "M3"
+        format: ["ifc"]
+        ifc_schema: "IFC4"
+        required_status: "S2"
+        information_requirements: ["PRJ-IR-001", "PRJ-IR-002", "PRJ-IR-004"]   # from information-requirements.ids
+        checks: ["ifc-schema-valid", "ids-compliance", "clash-free"]
+
+      - id: "PRJ-DL-002"
+        title: "General arrangement drawings"
+        type: "DR"
+        format: ["pdf", "dwg"]
+        required_status: "S2"
+        checks:
+          - "file-naming"                       # naming.yaml
+          - "title-block-complete"              # required_metadata in naming.yaml
+          - "revision-matches-cde-metadata"
+
+  - stage: "construction-documentation"
+    deliverables:
+      - id: "PRJ-DL-101"
+        title: "Reinforced structural model"
+        type: "M3"
+        format: ["ifc"]
+        ifc_schema: "IFC4"
+        required_status: "A1"
+        information_requirements: ["PRJ-IR-001", "PRJ-IR-002", "PRJ-IR-003", "PRJ-IR-004"]
+        design_basis: ["PRJ-DB-101", "PRJ-DB-103", "PRJ-DB-401", "PRJ-DB-402"]   # from design-basis.yaml
+        checks: ["ifc-schema-valid", "ids-compliance", "clash-free", "concrete-cover", "bar-spacing"]
+
+      - id: "PRJ-DL-102"
+        title: "Reinforcement drawings"
+        type: "DR"
+        format: ["pdf", "dwg"]
+        required_status: "A1"
+        checks: ["file-naming", "title-block-complete", "revision-matches-cde-metadata"]
+
+      - id: "PRJ-DL-103"
+        title: "Rebar schedule"
+        type: "SH"
+        format: ["xlsx", "csv"]
+        required_status: "A1"
+        checks:
+          - "file-naming"
+          - check: "schedule-matches-model"     # bar marks, diameters, counts and total mass vs IFC
+            model: "PRJ-DL-101"
+            tolerance_mass_percent: 1.0
